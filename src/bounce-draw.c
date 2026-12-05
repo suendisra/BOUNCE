@@ -5,18 +5,21 @@
 #include "bounce.h"
 #include "resource.h"
 
+#include <util-mem.h>
+
 #include <gph-pool.h>
+#include <gph-std.h>
 
 #include <ogl-mdl.h>
 #include <ogl-shd.h>
 #include <ogl-std.h>
 #include <ogl-view.h>
 
-#define CAMERA_Z            -47.5f
+#define CAMERA_Z            47.5f
 
-#define CUBE_XYZ            60.0
-#define CUBE_BEVEL          5.0
-#define CUBE_BEVEL_STEPS    32
+#define CUBE_XYZ                2.75
+#define CUBE_BEVEL              0.25
+#define CUBE_BEVEL_STEPS        8
 
 #define FONT_PATH           "C:/Windows/Fonts/Consola.ttf"
 #define FONT_SIZE           32
@@ -56,20 +59,21 @@ static void Camera(void)
 /* draw scene */
 void Draw(void)
 {
+    VECTOR  pos = {0};
+
     // prepare the world scene
     ClearGL(PoolColor(COLOR_BACK, colors));
-    ViewSet(&view);
+    ShaderLong(shader, SHADER_MODE, SHADER_MODE_DEFAULT);
+    ViewSet(view);
     Camera();
 
     // draw the scene
     DrawScene();
-
     PresentGL();
 }
 
 static void DrawScene(void)
 {
-    ShaderLong(shader, SHADER_MODE, SHADER_MODE_DEFAULT);
     ShaderColor(shader, SHADER_COLOR, PoolColor(COLOR_CUBE, colors));
     ShaderModel(shader, SHADER_MODEL, cube);
 }
@@ -90,7 +94,7 @@ BOOL Graphics(const BOOL load)
             {
                 PoolClear(colors);
                 PoolAdd(GSKYBLUE, COLOR_BACK, colors);
-                PoolAdd(GCOAL, COLOR_CUBE, colors);
+                PoolAdd(GALPHA(GGRAY, ALPHA_OPAQUE), COLOR_CUBE, colors);
                 if(FontOGL(FONT_PATH, FONT_SIZE, &font))
                 {
                     if(Init3D())
@@ -133,6 +137,7 @@ static BOOL Init3D(void)
     gen.bevel = CUBE_BEVEL;
     if(Cube(gen, &cube))
     {
+        ModelMove(TRUE, origin, cube);
         success = TRUE;
     }
 
