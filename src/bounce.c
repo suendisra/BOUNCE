@@ -19,9 +19,7 @@
 static BENCH    bench = {0};
 
 // static prototypes
-static void Defaults(void);
 static void Run(void);
-static BOOL Settings(const BOOL read);
 static BOOL Start(void);
 static void Stop(void);
 
@@ -41,16 +39,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, LPWSTR cmd, int show
     {
         WindowConfig(Start, Run, Stop, &wnd);
         WindowPeek(&app.over, &wnd);
+        WindowIcon(IDI_BOUNCE, &wnd);
         Loop(wnd);
     }
 
     return(0);
-}
-
-/* set game default configuration for first-time play */
-static void Defaults(void)
-{
-    // TODO - fill in defaults
 }
 
 /* perform game algorithm */
@@ -61,55 +54,16 @@ static void Run(void)
     Benchmark(&bench);
 }
 
-/* load or save game settings */
-static BOOL Settings(const BOOL read)
-{
-    CFILE   cf = {0};
-    wchar_t dir[STR_PATH] = {0};
-    long    mode = (read ? FILE_READ : FILE_WRITE);
-    BOOL    success = FALSE;
-
-    if(FolderApp(dir, sizeof(dir), L"%s", APP_PATH_DAT))
-    {
-        if(FileOpen(mode, dir, &cf))
-        {
-            if(read)
-            {
-                success = (FileRead(cf, &app, sizeof(app)) == sizeof(app));
-            }else{
-                // we reset the termination bool to false so the app won't auto-kill upon new start up
-                app.over = FALSE;
-                success = (FileWrite(cf, &app, sizeof(app)) == sizeof(app));
-            }
-
-            FileClose(&cf);
-        }
-    }
-
-    return(success);
-}
-
 /* initialize the game and all the necessary resources */
 static BOOL Start(void)
 {
     BOOL    success = FALSE;
 
-    // apply application icon to window
-    if(WindowIcon(IDI_BOUNCE, &wnd))
+    // set up graphics, audio, and bluetooth
+    if(Graphics(TRUE))
     {
-        // set up the game struct based off saved settings
-        if(!Settings(TRUE))
-        {
-            // unable to load saved settings, use defaults
-            Defaults();
-        }
-
-        // set up graphics, audio, and bluetooth
-        if(Graphics(TRUE))
-        {
-            // TODO - load up the logic if necessary
-            success = TRUE;
-        }
+        // TODO - load up the logic if necessary
+        success = TRUE;
     }
 
     return(success);
@@ -119,6 +73,5 @@ static BOOL Start(void)
 static void Stop(void)
 {
     Graphics(FALSE);
-    Settings(FALSE);
     WindowKill(&wnd);
 }
